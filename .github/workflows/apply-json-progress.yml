@@ -1,0 +1,86 @@
+name: Apply JSON progress update (one-time)
+on:
+  push:
+    branches: [feature/json-progress-import-export]
+    paths: [.github/workflows/apply-json-progress.yml]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.repository == 'Xieons-Gaming-Corner/bo7_tracker' && github.ref == 'refs/heads/feature/json-progress-import-export'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply guarded update and check JavaScript syntax
+        shell: python
+        run: |
+          UI='''<section id="progress-files" class="notice" aria-labelledby="progress-files-title"><h2 id="progress-files-title">Save / restore progress</h2><p id="progress-files-description"></p><div class="toolbar"><button type="button" id="export-json">Export JSON</button><button type="button" id="import-json">Import JSON</button><input type="file" id="progress-json-file" accept=".json,application/json" hidden></div><p>Progress is not saved online or automatically backed up. Export your JSON before reloading or leaving, and keep the file safe. You are responsible for storing and backing up your save file. Lost files cannot be recovered by this site. Imports are processed on your device, not uploaded.</p><p id="progress-file-status" role="status" aria-live="polite"></p></section>'''
+          CONTROLS=r'''(()=>{'use strict';
+          const $=id=>document.getElementById(id);
+          const names={belt:'Relic Belt',relics:'All Relics',skins:'Operator Skins',toys:'Toys',darkops:'Zombies Dark Ops',pap:'Special PaP 4 Abilities'};
+          const format='xgc-bo7-tracker-progress';let pending=null;
+          function current(){return document.querySelector('nav button[aria-pressed="true"]')?.id.replace(/-mode$/,'');}
+          function status(text){$('progress-file-status').textContent=text;}
+          function refresh(){const key=current();$('progress-files-description').textContent=key==='pap'?'Save or restore this page’s hidden-weapon list, not completion progress.':`Save or restore ${names[key]} progress, including filtered entries. Other trackers are unchanged.`;status('');}
+          function validate(value,key){
+          if(!value||typeof value!=='object'||Array.isArray(value)||value.format!==format)throw new Error('Not an XGC BO7 progress file.');
+          if(value.version!==1)throw new Error('Unsupported save-file version.');
+          if(value.tracker!==key)throw new Error('Wrong tracker. Open the matching tracker tab and import there.');
+          const adapter=window.XGCProgress[key];if(!adapter||!Array.isArray(value.entries))throw new Error('Invalid progress list.');
+          const allowed=new Set(adapter.ids());
+          if(value.entries.length>allowed.size||value.entries.some(id=>typeof id!=='string'||!allowed.has(id))||new Set(value.entries).size!==value.entries.length)throw new Error('Duplicate or unrecognized entries. No progress was changed.');
+          return [...value.entries];
+          }
+          $('export-json').addEventListener('click',()=>{let url;
+          try{const key=current(),adapter=window.XGCProgress[key];if(!adapter)throw new Error('Tracker not ready.');
+          const date=new Date(),save={format,version:1,tracker:key,exportedAt:date.toISOString(),entries:adapter.read()};
+          url=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));
+          const link=document.createElement('a');link.href=url;link.download=`xgc-bo7-${key}-${date.toISOString().replace(/[:.]/g,'-')}.json`;document.body.append(link);link.click();link.remove();
+          status('Download requested. Check that the file downloaded and keep it safe. Export again after making changes.');
+          }catch(error){status('Export failed: '+error.message);}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);}});
+          $('import-json').addEventListener('click',()=>{pending=current();$('progress-json-file').value='';$('progress-json-file').click();});
+          $('progress-json-file').addEventListener('change',async event=>{const file=event.target.files[0],key=pending;if(!file)return;
+          $('import-json').disabled=true;
+          try{if(file.size>1024*1024)throw new Error('File exceeds the 1 MB limit.');
+          let value;try{value=JSON.parse(await file.text());}catch(error){throw new Error('Cannot read this file as valid JSON. No progress was changed.');}
+          const entries=validate(value,key);if(current()!==key)throw new Error('Tracker changed. Return to the intended tab and import again.');
+          if(!window.confirm(`Replace ALL ${names[key]} ${key==='pap'?'hidden-weapon settings':'progress'} with ${entries.length} saved entries, including filtered entries? Other trackers will not change. Export first to keep your current progress.`)){status('Import cancelled. No progress was changed.');return;}
+          window.XGCProgress[key].write(entries);status(`Restored ${entries.length} ${key==='pap'?'hidden weapons':'completed entries'} for ${names[key]}. Other trackers were not changed. Export again after making changes.`);
+          }catch(error){status('Import failed: '+error.message);}finally{$('import-json').disabled=false;event.target.value='';pending=null;}});
+          document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',refresh));window.addEventListener('pageshow',refresh);refresh();
+          })();'''
+          from pathlib import Path
+          import hashlib, re, subprocess, tempfile
+          p=Path('index.html')
+          raw=p.read_bytes()
+          assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()=='bdd3db5f04335c92c4c54087c36cbcaf88ecd32b', 'index.html changed; stop for review'
+          s=raw.decode('utf-8')
+          def replace(old,new):
+              global s
+              assert s.count(old)==1, 'Expected exactly one patch anchor: '+old[:80]
+              s=s.replace(old,new,1)
+          replace("<script>(()=>{'use strict';", "<script>window.XGCProgress=Object.create(null);</script><script>(()=>{'use strict';")
+          replace("try{init()}catch(e)", "Object.keys(lists).forEach(key=>{window.XGCProgress[key]={ids:()=>lists[key].map(item=>item.id),read:()=>[...states[key].done],write:values=>{states[key].done.clear();values.forEach(id=>states[key].done.add(id));if(mode===key)update();}};});\ntry{init()}catch(e)")
+          a="$('pap-show-all').addEventListener('click',()=>{hidden.clear();draw()});"
+          replace(a,a+"\nwindow.XGCProgress.pap={ids:()=>Object.keys(data),read:()=>[...hidden],write:values=>{hidden.clear();values.forEach(name=>hidden.add(name));draw();}};")
+          a="window.addEventListener('pageshow',e=>{if(e.persisted){leave();done.clear();draw()}});draw();"
+          replace(a,"window.XGCProgress.darkops={ids:()=>data.map(item=>item.name),read:()=>[...done],write:values=>{done.clear();values.forEach(name=>done.add(name));draw();}};\n"+a)
+          assert s.count("document.querySelectorAll('.item')")==2
+          s=s.replace("document.querySelectorAll('.item')","$('items').querySelectorAll('.item')")
+          replace('</nav>', '</nav>'+UI)
+          replace('Session only: switching modes keeps progress; reloading starts fresh. All checklists are independent, including Dark Ops.','Switching modes keeps progress for this session; reloading starts fresh. Export JSON to keep a backup and import it to restore. All trackers are independent. You are responsible for your save files.')
+          replace('Build 13 — Added Zombies Dark Ops calling-card tracker; existing trackers and asset paths retained.','Build 14 — Added per-tracker JSON export and import with user-managed backups; existing trackers and asset paths retained.')
+          replace('</body>', '<script id="progress-json-controls">'+CONTROLS+'</script>\n</body>')
+          for script in re.findall(r'<script[^>]*>(.*?)</script>',s,re.S):
+              with tempfile.NamedTemporaryFile(suffix='.js',mode='w',encoding='utf-8') as f:
+                  f.write(script);f.flush()
+                  subprocess.run(['node','--check',f.name],check=True)
+          p.write_text(s,encoding='utf-8')
+      - name: Commit index and remove this one-time workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- index.html
+          git rm -- .github/workflows/apply-json-progress.yml
+          git commit -m "Add per-tracker JSON progress export and import"
+          git push origin HEAD:refs/heads/feature/json-progress-import-export
