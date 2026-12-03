@@ -1,0 +1,46 @@
+name: Build v2.7 dashboard
+on:
+  push:
+    branches: [feature/v2.7.0-dashboard]
+    paths: [dashboard.js, .github/workflows/build16-dashboard.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  dashboard:
+    if: github.ref == 'refs/heads/feature/v2.7.0-dashboard'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Integrate standalone dashboard
+        shell: python
+        run: |
+          import json,re,subprocess,tempfile
+          from pathlib import Path
+          p=Path('index.html'); text=p.read_text()
+          def array(pattern):
+              m=re.search(pattern,text)
+              assert m,pattern
+              return json.JSONDecoder().raw_decode(text[m.end():])[0]
+          skins=array(r'\bSKINS=')
+          dark=array(r'const data=')
+          meta={'skins':skins,'beta':[x['name'] for x in dark if x['group']=='Expired Beta'],'master':[x['name'] for x in dark if x['group']=='Mastery']}
+          assert len(meta['beta'])==1 and len(meta['master'])==1
+          assert len([x for x in skins if x['name']=='Memento Mori'])==8
+          text=re.sub(r'<script id="xgc-dashboard">.*?</script>','',text,flags=re.S)
+          script='<script id="xgc-dashboard">window.XGCDashboardMeta='+json.dumps(meta)+';\n'+Path('dashboard.js').read_text()+'</script>'
+          assert '</body>' in text
+          text=text.replace('</body>',script+'</body>',1)
+          text=text.replace('Build 15 — Zombies Camos, linked universal rewards, and combined JSON saves with legacy single-tab import support.','Version 2.7.0 • Build 16 — Overall dashboard and XGC Zombie Master Achievement Progress.')
+          for code in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',text,re.S):
+              with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
+                  f.write(code); f.flush();subprocess.run(['node','--check',f.name],check=True)
+          p.write_text(text)
+      - name: Commit integrated dashboard to feature branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Integrate v2.7 dashboard into standalone tracker'
+          git push origin HEAD:feature/v2.7.0-dashboard
