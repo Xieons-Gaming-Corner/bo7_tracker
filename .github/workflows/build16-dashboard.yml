@@ -21,9 +21,12 @@ jobs:
           def array(pattern):
               m=re.search(pattern,text)
               assert m,pattern
-              return json.JSONDecoder().raw_decode(text[m.end():])[0]
-          skins=array(r'\bSKINS=')
-          dark=array(r'const data=')
+              value=json.JSONDecoder().raw_decode(text[m.end():].lstrip())[0]
+              assert isinstance(value,list),'Expected checklist array: '+pattern
+              return value
+          skins=array(r'\bSKINS\s*=\s*')
+          dark=array(r'\bconst\s+data\s*=\s*(?=\[)')
+          assert all(isinstance(x,dict) and {'name','group'} <= x.keys() for x in dark),'Invalid Dark Ops rows'
           meta={'skins':skins,'beta':[x['name'] for x in dark if x['group']=='Expired Beta'],'master':[x['name'] for x in dark if x['group']=='Mastery']}
           assert len(meta['beta'])==1 and len(meta['master'])==1
           assert len([x for x in skins if x['name']=='Memento Mori'])==8
