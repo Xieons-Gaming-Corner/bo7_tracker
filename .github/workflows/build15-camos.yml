@@ -1,0 +1,72 @@
+name: Build 15 camo tracker
+on:
+  push:
+    branches: [feature/zombies-camos-combined-saves]
+    paths: [.github/workflows/build15-camos.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/feature/zombies-camos-combined-saves'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update tracker
+        shell: python
+        run: |
+          from pathlib import Path
+          import re
+          p=Path('index.html')
+          text=p.read_text()
+          if 'id="zombies-camos-tracker"' in text:
+              raise SystemExit('Build 15 already installed')
+          assert 'id="progress-json-controls"' in text
+          text=text.replace('</nav>','<button type="button" id="camos-mode" aria-pressed="false">Zombies Camos Tracker</button></nav>',1)
+          panel='<section id="camos-panel" hidden aria-label="Zombies Camos"><p class="notice">Manual checklist using owner-supplied requirements. Entries use map and tier labels; exact kill thresholds and camo names are not specified. Rex Infernus has no Cursed entries.</p><div class="summary"><h2 id="camos-progress" aria-live="polite"></h2><progress id="camos-bar" max="33" value="0" aria-label="Map camo completion"></progress></div><h3>Universal rewards</h3><div id="camos-universal" style="display:grid;gap:12px"></div><div class="toolbar"><label class="select-filter">Map <select id="camos-map"><option value="">All maps</option></select></label><label class="filter"><input type="checkbox" id="camos-remaining">Show remaining only</label><button type="button" id="camos-reset">Reset camo tracker</button></div><div id="camos-items" style="display:grid;gap:12px"></div><p id="camos-empty" hidden>No matching camos.</p></section>'
+          text=text.replace('<section class="community"',panel+'<section class="community"',1)
+          script=r'''<script id="zombies-camos-tracker">(()=>{'use strict';
+          const $=id=>document.getElementById(id),make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+          const maps=['Ashes of the Damned','Astra Malorum','Paradox Junction','Totenreich','Kowakujo','Rex Infernus'];
+          const rows=maps.flatMap((map,index)=>['pap',...(map==='Rex Infernus'?[]:['cursed'])].flatMap(kind=>[1,2,3].map(t=>({id:`camo-${index}-${kind}-${t}`,map,name:`${kind==='pap'?'Pack-a-Punch':'Cursed'} Tier ${t}`,requirement:kind==='pap'?`Earn the required kills with a Tier ${t} Pack-a-Punched weapon on ${map}. Check after receiving the camo.`:`Beat Cursed Tier ${t} on ${map}. Check after receiving the camo.`}))));
+          const done=new Set();let active=false,saved=[],title='',intro='';
+          function draw(){const root=$('camos-items');root.replaceChildren();let visible=0;const count=done.size,total=rows.length;$('camos-progress').textContent=`${count}/${total} map camos collected (${Math.round(count/total*100)}%)`;$('camos-bar').max=total;$('camos-bar').value=count;$('camos-reset').disabled=!count;const relics=window.XGCProgress.relics,required=relics.ids().filter(id=>id!=='relic-mrpeeks'),owned=new Set(relics.read()),relicCount=required.filter(id=>owned.has(id)).length;$('camos-universal').replaceChildren();
+          [['PaP 4 universal camo',count===total,`${count}/${total} map camos collected.`],['Best Friends universal camo',required.length>0&&relicCount===required.length,`${relicCount}/${required.length} relics collected. Mister Peeks excluded. Linked to All Relics.`]].forEach(([name,complete,detail])=>{const card=make('article',undefined,'item'+(complete?' done':''));card.append(make('h3',name),make('p',(complete?'Unlocked according to your checklist. ':'Not yet complete. ')+detail));$('camos-universal').append(card);});
+          rows.forEach(row=>{if($('camos-map').value&&row.map!==$('camos-map').value)return;if($('camos-remaining').checked&&done.has(row.id))return;visible++;const card=make('article',undefined,'item'+(done.has(row.id)?' done':'')),label=make('label',undefined,'item-label'),box=make('input'),text=make('span');box.type='checkbox';box.checked=done.has(row.id);box.id=row.id;text.append(make('span',`${row.map} — ${row.name}`,'name'),make('span',row.requirement,'subtitle'));label.append(box,text);card.append(label);box.addEventListener('change',()=>{box.checked?done.add(row.id):done.delete(row.id);draw();(document.getElementById(row.id)||$('camos-remaining')).focus();});root.append(card);});$('camos-empty').hidden=visible!==0;}
+          function leave(){if(!active)return;saved.forEach(([node,value])=>node.hidden=value);$('heading').textContent=title;$('intro').textContent=intro;$('camos-panel').hidden=true;$('camos-mode').setAttribute('aria-pressed','false');active=false;}
+          maps.forEach(map=>{const o=make('option',map);o.value=map;$('camos-map').append(o);});
+          $('camos-mode').addEventListener('click',()=>{if(!active){title=$('heading').textContent;intro=$('intro').textContent;saved=[document.querySelector('main > section.summary'),document.querySelector('main > .toolbar'),$('shared-note'),$('skins-note'),$('items'),$('empty')].map(node=>[node,node.hidden]);saved.forEach(([node])=>node.hidden=true);active=true;}document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.id==='camos-mode')));$('heading').textContent='Zombies Camos Tracker';$('intro').textContent='Track map Pack-a-Punch and Cursed camos, plus universal rewards.';$('camos-panel').hidden=false;document.body.classList.remove('complete');draw();});
+          document.querySelectorAll('nav button:not(#camos-mode)').forEach(b=>b.addEventListener('click',leave,true));['camos-map','camos-remaining'].forEach(id=>$(id).addEventListener('change',draw));$('camos-reset').addEventListener('click',()=>{if(confirm('Reset all map camos? Relics and other trackers remain unchanged.')){done.clear();draw();}});window.XGCProgress.camos={ids:()=>rows.map(row=>row.id),read:()=>[...done],write:values=>{done.clear();values.forEach(id=>done.add(id));draw();}};window.addEventListener('xgc-progress-restored',draw);window.addEventListener('pageshow',e=>{if(e.persisted){leave();done.clear();draw();}});draw();
+          })();</script>
+          <script id="progress-json-controls">(()=>{'use strict';
+          const $=id=>document.getElementById(id),format='xgc-bo7-tracker-progress',names={belt:'Relic Belt',relics:'All Relics',skins:'Operator Skins',toys:'Toys',darkops:'Zombies Dark Ops',pap:'PaP hidden weapons',camos:'Zombies Camos'},own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+          function status(t){$('progress-file-status').textContent=t;}
+          function entries(key,list){const a=window.XGCProgress[key];if(!own(names,key)||!a||!Array.isArray(list))throw Error('Unknown tracker or invalid entries.');const allowed=new Set(a.ids());if(list.length>allowed.size||list.some(id=>typeof id!=='string'||!allowed.has(id))||new Set(list).size!==list.length)throw Error('Duplicate or unknown entries in '+names[key]);return [...list];}
+          function validate(v){if(!v||typeof v!=='object'||Array.isArray(v)||v.format!==format)throw Error('Not an XGC BO7 save.');if(v.version===1){if(typeof v.tracker!=='string')throw Error('Missing tracker.');return {[v.tracker]:entries(v.tracker,v.entries)};}if(v.version!==2||v.tracker!=='all'||!v.trackers||typeof v.trackers!=='object'||Array.isArray(v.trackers))throw Error('Unsupported or invalid combined save.');const keys=Object.keys(v.trackers);if(!keys.length)throw Error('Empty save.');const plan=Object.create(null);keys.forEach(k=>plan[k]=entries(k,v.trackers[k]));return plan;}
+          $('progress-files-description').textContent='One JSON saves every tab, including camos and hidden PaP weapons. Import from any tab. Legacy single-tab saves restore only their matching tracker. Trackers absent from a save remain unchanged.';$('export-json').textContent='Export All Progress';$('import-json').textContent='Import All Progress';
+          $('export-json').addEventListener('click',()=>{let url;try{const trackers=Object.create(null);Object.keys(names).forEach(k=>{if(!window.XGCProgress[k])throw Error(names[k]+' not ready.');trackers[k]=entries(k,window.XGCProgress[k].read());});const date=new Date(),save={format,version:2,tracker:'all',exportedAt:date.toISOString(),trackers};url=URL.createObjectURL(new Blob([JSON.stringify(save,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`xgc-bo7-all-progress-${date.toISOString().replace(/[:.]/g,'-')}.json`;document.body.append(a);a.click();a.remove();status('All seven trackers exported. Verify your download and keep it safe. Export again after changes.');}catch(e){status('Export failed: '+e.message);}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);}});
+          $('import-json').addEventListener('click',()=>{$('progress-json-file').value='';$('progress-json-file').click();});
+          $('progress-json-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;$('import-json').disabled=true;try{if(file.size>1048576)throw Error('File exceeds 1 MB.');const value=JSON.parse(await file.text()),plan=validate(value),keys=Object.keys(plan);if(!confirm('Replace progress for '+keys.map(k=>names[k]).join(', ')+'? Trackers absent from the file remain unchanged. Export first to keep your current progress.')){status('Import cancelled. No progress changed.');return;}const before=Object.fromEntries(keys.map(k=>[k,window.XGCProgress[k].read()]));try{keys.forEach(k=>window.XGCProgress[k].write(plan[k]));window.dispatchEvent(new Event('xgc-progress-restored'));}catch(e){keys.forEach(k=>window.XGCProgress[k].write(before[k]));window.dispatchEvent(new Event('xgc-progress-restored'));throw e;}status('Restored '+keys.length+' tracker(s). Trackers absent from the save remain unchanged. Export All Progress for a complete backup.');}catch(e){status('Import failed: '+e.message+' No progress was changed.');}finally{$('import-json').disabled=false;event.target.value='';}});
+          })();</script>'''
+          text,n=re.subn(r'<script id="progress-json-controls">.*?</script>',lambda m:script,text,flags=re.S)
+          assert n==1
+          text=text.replace('All trackers are independent. You are responsible for your save files.','Export All Progress saves all seven tabs in one file. Universal camo rewards reflect linked checklists. You are responsible for your save files.')
+          text=text.replace('Build 14 — Added per-tracker JSON export and import with user-managed backups; existing trackers and asset paths retained.','Build 15 — Zombies Camos, linked universal rewards, and combined JSON saves with legacy single-tab import support.')
+          p.write_text(text)
+      - name: Validate JavaScript
+        shell: python
+        run: |
+          import re, subprocess, tempfile
+          from pathlib import Path
+          for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',Path('index.html').read_text(),re.S):
+              with tempfile.NamedTemporaryFile(suffix='.js',mode='w') as f:
+                  f.write(script); f.flush()
+                  subprocess.run(['node','--check',f.name],check=True)
+      - name: Commit updated index
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Add Zombies Camos and all-tracker JSON saves (Build 15)'
+          git push origin HEAD:feature/zombies-camos-combined-saves
