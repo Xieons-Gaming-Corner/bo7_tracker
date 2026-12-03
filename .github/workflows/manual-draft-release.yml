@@ -1,0 +1,69 @@
+name: Create draft release
+run-name: Draft release ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'New release tag (example: Version_2.8.0_Build17)'
+        required: true
+        type: string
+      title:
+        description: 'Release title'
+        required: true
+        type: string
+      target:
+        description: 'Branch or commit SHA to release'
+        required: true
+        default: main
+        type: string
+      notes:
+        description: 'Optional release notes; leave blank to generate a changelog'
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: manual-draft-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  create-draft:
+    if: github.repository == 'Xieons-Gaming-Corner/bo7_tracker' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create unpublished draft (never updates an existing release)
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TITLE: ${{ inputs.title }}
+          RELEASE_TARGET: ${{ inputs.target }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        with:
+          script: |
+            const tag = process.env.RELEASE_TAG.trim();
+            const title = process.env.RELEASE_TITLE.trim();
+            const target = process.env.RELEASE_TARGET.trim();
+            const notes = process.env.RELEASE_NOTES.trim();
+            if (!tag || !title || !target) throw new Error('Tag, title, and target are required.');
+            const releases = await github.paginate(github.rest.repos.listReleases, {...context.repo, per_page: 100});
+            if (releases.some(r => r.tag_name === tag)) throw new Error('A release already exists for this tag. It has not been changed.');
+            try {
+              await github.rest.git.getRef({...context.repo, ref: 'tags/' + tag});
+              throw new Error('This tag already exists. Use a new tag to avoid releasing the wrong commit.');
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            const commit = await github.rest.repos.getCommit({...context.repo, ref: target});
+            const release = await github.rest.repos.createRelease({
+              ...context.repo,
+              tag_name: tag,
+              target_commitish: commit.data.sha,
+              name: title,
+              body: notes || undefined,
+              generate_release_notes: !notes,
+              draft: true,
+              prerelease: false
+            });
+            await core.summary.addHeading('Draft release created')
+              .addLink(title, release.data.html_url)
+              .addRaw('\n\nTarget commit: ' + commit.data.sha + '\n\nUnpublished draft only. Review and publish it manually in GitHub Releases.\n')
+              .write();
