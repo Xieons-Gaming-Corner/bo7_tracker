@@ -1,20 +1,63 @@
 # XGC BO7 Zombies Tracker
 
-A free, mobile-friendly manual tracker from Xieon’s Gaming Corner for Black Ops 7 Zombies and Endgame.
+A free, mobile-friendly manual tracker from Xieon’s Gaming Corner for Black Ops 7 Zombies and Endgame, with an integrated overview dashboard.
 
 [![XGC Discord](https://img.shields.io/badge/XGC_DISCORD-JOIN_THE_COMMUNITY-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/Xieon)
 
-[Open the tracker](https://xieons-gaming-corner.github.io/bo7_tracker/) · [Browse the wiki](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki) · [Join Discord](https://discord.gg/Xieon)
+[Open the tracker](https://xieons-gaming-corner.github.io/bo7_tracker/) · [Latest full release](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.7.0_Build16_v2) · [Browse the wiki](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki) · [Join Discord](https://discord.gg/Xieon)
 
 No account, installation, or application download is required.
 
 ## Current Release
 
-[Version 2.6.0 • Build 15](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.6.0_Build15) is the official published release, tagged `Version_2.6.0_Build15`.
+[Version 2.7 — Integrated Overview Dashboard](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.7.0_Build16_v2) is the current full release: Version 2.7.0 • Build 16, tagged `Version_2.7.0_Build16_v2`.
 
-Build 15 adds Zombies Camos, linked universal-camo rewards, and one-file JSON backups for all seven tracker tabs.
+Build 16 adds the integrated overview dashboard, XGC Zombie Master Achievement Progress, linked reward and milestone breakdowns, the optional Discord-role note, and a reusable manually triggered draft-release workflow. It retains Build 15’s Zombies Camos and combined JSON backups for all seven tracker tabs.
 
-App versions, build numbers, and JSON save-format versions are separate identifiers. This documentation update does not change application code or create a new release.
+The original `Version_2.7.0_Build16` release was published as a pre-release; the full release linked above uses the `_v2` tag. The suffix distinguishes the GitHub release tag, not a new app version or save format.
+
+## Integrated Overview Dashboard
+
+The dashboard appears above the tracker navigation and summarizes your existing checklist data. Each required category shows completed/total entries, remaining requirements, a percentage-based progress bar, and achieved/in-progress status.
+
+The overall percentage is the sum of required completed entries divided by the sum of required entries—not an unweighted average of category percentages. Every required entry contributes, including each active Dark Ops card. Filters do not change the overall totals.
+
+The dashboard updates when checkboxes change, trackers reset, or saves import. It is derived from existing progress and needs no separate dashboard save.
+
+### XGC Zombie Master Achievement Progress
+
+Zombie Master is a custom XGC goal for completing everything required across the tracker, not an official in-game achievement.
+
+Required:
+- Every Wrestling Belt weapon requirement.
+- Every relic, including Mister Peeks.
+- Every tracked operator skin and operator unlock.
+- Every Super Easter Egg toy.
+- Every active Dark Ops challenge and the separately checked mastery reward.
+- Every tracked map camo, with both linked universal-camo requirements satisfied.
+
+Excluded:
+- The expired beta Dark Ops calling card.
+- Special PaP 4 ability notes and weapon-hide preferences.
+
+Linked universal rewards and milestone summaries reuse work already counted in the total; they do not add duplicate entries. Reaching Dark Ops mastery, Best Friends, or another individual milestone does not complete Zombie Master.
+
+### Linked Rewards and Milestones
+
+| Milestone | Dashboard breakdown |
+|---|---|
+| PaP 4 universal camo | Map camos completed and remaining toward all 33 requirements. |
+| Best Friends universal camo | Required relics completed and remaining. Mister Peeks is excluded for this reward only, not for Zombie Master. |
+| Dark Ops mastery | Progress toward the 15-challenge milestone and the status of the separately checked mastery reward. The tracker does not verify which challenges qualify in-game. |
+| Memento Mori skins | Collected/total skins, missing operators, and remaining operator-specific boss-rush completions. |
+
+### Optional XGC Discord Role
+
+Optional: If you manage to prove you’re a zombie-slaying god in the eyes of XGC by completing EVERYTHING we track (with the exception of the beta Dark Ops card), you will get a custom role, if you want it, in the XGC Discord—provided you can prove via video proof that you indeed have all of the requirements. Alternatively, you can arrange to have Xieon join your game and show him you have everything.
+
+Checklist completion does not automatically award the role.
+
+[Join the XGC Discord](https://discord.gg/Xieon)
 
 ## Available Trackers
 
@@ -22,19 +65,19 @@ App versions, build numbers, and JSON save-format versions are separate identifi
 |---|---|
 | Wrestling Belt | Independent checklist for 18 weapon requirements, with locations and instructions. |
 | All Relics | Map filters, equipped effects, portal prerequisites, trial restrictions, preparation, strategies, and references. Also supplies relic progress for Best Friends eligibility. |
-| Operator Skins | Earnable Zombies and Endgame operator rewards, with operator and category filters. |
+| Operator Skins | Earnable Zombies and Endgame operator skins and unlocks, with operator and category filters. |
 | Super Easter Egg Toys | Six-map toy checklist with preparation, quest guidance, and pickup/exfil reminders. |
 | Zombies Dark Ops | Calling-card checklist, map/mode filters, remaining-only view, separate manual mastery entry, artwork, and optional expired beta entry. |
-| Special PaP 4 Abilities | Owner-supplied Cursed Mode weapon testing notes, with hide-weapon controls and Show all weapons. |
+| Special PaP 4 Abilities | Owner-supplied Cursed Mode weapon testing notes, with hide-weapon controls and Show all weapons. Preferences do not count toward Zombie Master. |
 | Zombies Camos | 33 map-camo checkboxes, map and remaining-only filters, and linked PaP 4 and Best Friends universal rewards. |
 
 ## How to Use
 
-1. Open the tracker and select a tab.
-2. Import your saved JSON if you are continuing previous progress.
+1. Open the tracker and import your saved JSON if continuing previous progress.
+2. Review the dashboard, then select a tracker tab.
 3. Read the requirements and any available guide.
 4. Complete the requirement in-game, then check off the entry.
-5. Use filters to focus on what remains.
+5. Use filters to focus on what remains and review the updated dashboard.
 6. Select Export All Progress before reloading or leaving, and keep the downloaded JSON safe.
 
 The tracker is manual. It does not connect to your game, detect unlocks, verify qualifying kills, or inspect your loadout. Opening a guide or viewing artwork does not complete an entry.
@@ -43,7 +86,7 @@ The tracker is manual. It does not connect to your game, detect unlocks, verify 
 
 ### Export
 
-Export All Progress downloads one JSON file containing all seven tabs, including completed entries hidden by filters and the Special PaP 4 hidden-weapon list. You do not need to export each tab separately.
+Export All Progress downloads one JSON file containing all seven tabs, including completed entries hidden by filters and the Special PaP 4 hidden-weapon list. You do not need to export each tab separately. Dashboard totals are calculated from these entries rather than stored separately.
 
 Export again after making changes. An older download does not update automatically.
 
@@ -88,10 +131,12 @@ Reset camo tracker clears all map-camo checkboxes, including filtered entries, w
 ## Zombies Dark Ops Calling Cards
 
 - Filter by map/mode and show remaining entries only.
-- Include the expired beta entry separately; it is excluded from active progress.
-- Track the Master reward with its separate manual checkbox.
+- Include the expired beta entry separately; it is excluded from active progress and Zombie Master.
+- Track the Master reward with its separate manual checkbox after receiving it in-game.
 - View matching artwork from `assets/dark ops/`.
 - Reset Dark Ops without clearing other trackers.
+
+The dashboard’s 15-challenge milestone does not automatically check the mastery reward or replace the requirement to complete every active entry for Zombie Master.
 
 Names marked † are provisional. Chronomancer has conflicting community requirements; read the notes and references before attempting it. Artwork and checkmarks do not verify account unlocks.
 
@@ -105,6 +150,8 @@ Keep files in `assets/dark ops/` and preserve filename capitalization. The artwo
 
 Track BO6 Zombies carry-forward rewards, Endgame No Fear skins, Memento Mori crew skins, Directed Mode rewards, Prestige and Standard Mode Main Quest rewards, the Warden unlock, and Endgame Glitch rewards. Some entries require a specific operator; read each requirement carefully.
 
+The dashboard identifies missing Memento Mori operators and remaining operator-specific boss-rush completions. Every tracked skin and operator unlock is required for Zombie Master, not just Memento Mori.
+
 [Operator Skins Guide](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki/Operator-Skins)
 
 ## Relics and Wrestling Belt
@@ -113,17 +160,17 @@ Expand relic entries for equipped effects, portal setup, objectives, restriction
 
 Check off a relic only after completing its trial and receiving the unlock, not after opening its portal. Filters change visible entries, not the overall checklist total.
 
-The Wrestling Belt weapon checklist and relic checklist are independent. Completing the 18-weapon checklist does not automatically unlock or check off the relic; complete the in-game trial too.
+The Wrestling Belt weapon checklist and relic checklist are independent. Completing the 18-weapon checklist does not automatically unlock or check off the relic; complete the in-game trial too. Both the weapon requirements and the relic unlock are required for Zombie Master.
 
 [Relics Guide](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki/Relics) · [Wrestling Belt Guide](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki/Wrestling-Belt)
 
 ## Super Easter Egg Toys
 
-Follow each map’s preparation and quest notes. Physically collect the toy and successfully exfil with it before checking off the entry. Toy completion and the Mister Peeks relic checkbox are independent.
+Follow each map’s preparation and quest notes. Physically collect the toy and successfully exfil with it before checking off the entry. Toy completion and the Mister Peeks relic checkbox are independent. Both are required for Zombie Master.
 
 ## Special Pack-a-Punch IV Abilities
 
-This view contains owner-supplied Cursed Mode testing notes, not independently verified weapon documentation. Hide individual weapons or restore the full list with Show all weapons. The JSON backup stores these hidden-weapon settings, not weapon-completion progress.
+This view contains owner-supplied Cursed Mode testing notes, not independently verified weapon documentation. Hide individual weapons or restore the full list with Show all weapons. The JSON backup stores these hidden-weapon settings, not weapon-completion progress. These preferences do not count toward Zombie Master.
 
 [Pack-a-Punch IV Wiki](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki/Pack%E2%80%90a%E2%80%90Punch-IV-Special-Abilities)
 
@@ -145,6 +192,10 @@ Use an original XGC BO7 JSON export without editing its structure. Check the dis
 
 Disable Show remaining only and clear filters. In Dark Ops, enable Include expired beta when looking for the beta entry. Rex Infernus intentionally has no Cursed camo entries.
 
+### A milestone is complete but Zombie Master is not
+
+Individual milestones cover only part of the tracker. Review every category on the dashboard. Mister Peeks, all tracked skins and operator unlocks, all active Dark Ops entries, and the separately checked mastery reward are still required.
+
 ### An image is missing
 
 Check the asset path, filename capitalization, and artwork mapping. Missing artwork does not verify or invalidate a challenge requirement.
@@ -153,11 +204,23 @@ Check the asset path, filename capitalization, and artwork mapping. Missing artw
 
 Follow current in-game prompts and timers, read uncertainty notes, and report the affected entry with screenshots or other evidence.
 
+## Creating Future Draft Releases
+
+The reusable workflow is `.github/workflows/manual-draft-release.yml`. It runs only through a manual trigger, not automatically on pushes.
+
+1. Open this repository’s Actions tab.
+2. Select Create draft release, then Run workflow using branch `main`.
+3. Enter a new tag, release title, and target branch or commit SHA.
+4. Optionally enter release notes; leave them blank to generate a changelog.
+5. Run the workflow, review the unpublished draft in Releases, and publish it manually when ready.
+
+The workflow resolves the target to a specific commit, creates only an unpublished draft, and refuses existing release tags or existing Git tags rather than overwriting them. It does not publish releases or upload packaged assets.
+
 ## Versioning
 
 For future app releases, use `MAJOR.MINOR.PATCH`: major for breaking changes or a major redesign, minor for new features or substantial content, and patch for fixes or corrections. Keep the displayed app version, changelog, and GitHub release/tag aligned when publishing.
 
-The JSON `version` field identifies the save format, not the app release. Build 15 exports combined saves using format version 2 and supports legacy format version 1.
+App versions, build numbers, GitHub release tags, and JSON save-format versions are separate identifiers. Build 16 retains combined save format version 2 and legacy single-tab format version 1 support. This README update does not change application code or create a release.
 
 ## Wiki Publishing
 
