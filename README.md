@@ -8,11 +8,13 @@ A free, mobile-friendly manual tracker from Xieon’s Gaming Corner for Black Op
 
 No account, installation, or application download is required.
 
-## Current Build
+## Current Release
+
+[Version 2.6.0 • Build 15](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.6.0_Build15) is the official published release, tagged `Version_2.6.0_Build15`.
 
 Build 15 adds Zombies Camos, linked universal-camo rewards, and one-file JSON backups for all seven tracker tabs.
 
-The proposed app-version baseline is `v2.6.0` following the existing `v2.5` tag. This README update does not create a release tag or change the app’s displayed version. App versions, build numbers, and JSON save-format versions are separate identifiers.
+App versions, build numbers, and JSON save-format versions are separate identifiers. This documentation update does not change application code or create a new release.
 
 ## Available Trackers
 
