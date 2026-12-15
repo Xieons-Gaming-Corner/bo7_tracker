@@ -208,4 +208,60 @@ let pending=false;function schedule(){if(pending)return;pending=true;queueMicrot
 keys.forEach(k=>{const write=api[k].write;api[k].write=function(...args){const result=write.apply(this,args);schedule();return result;};});
 document.addEventListener('change',schedule);document.addEventListener('click',schedule);window.addEventListener('xgc-progress-restored',schedule);window.addEventListener('pageshow',schedule);
 window.XGCDashboard={snapshot,refresh:()=>draw(true)};draw();
-})();</script></body></html>
+})();</script><script id="xgc-cloud-integration">
+(()=>{'use strict';
+const api=window.XGCProgress,origin='https://xgc-bo7-saves.xieoncrypto.workers.dev';
+const keys=['belt','relics','skins','toys','darkops','pap','camos','research'];
+const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+// Add research only when it is absent; the existing seven registries are unchanged.
+if(!api.research){
+ const catalog={'Perk-a-Colas':['Jugger-Nog','PhD Flopper','Elemental Pop','Melee Macchiato','Vulture Aid','Double Tap','Quick Revive','Deadshot Daiquiri','Death Perception','Stamin-Up','Speed Cola','Wisp Tea','Mule Kick','Widow’s Wine'],'Field Upgrades':['Toxic Growth','Dark Flare','Healing Aura','Frenzied Guard','Energy Mine','Aether Shroud','Tesla Storm','Frost Blast','Mister Peeks','Wild Fire'],'Ammo Mods':['Fire Works','Brain Rot','Napalm Burst','Shadow Rift','Dead Wire','Cryo Freeze','Light Mend','Shatter Blast']};
+ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ const items=Object.entries(catalog).flatMap(([group,names])=>names.map(name=>({id:slug(group)+'-'+slug(name),name,group})));
+ const done=new Set(),ids=items.flatMap(item=>Array.from({length:9},(_,i)=>item.id+':'+(i+1)));
+ const panel=el('details');panel.id='xgc-research';panel.style.margin='20px 0';panel.append(el('summary','Augment Research Tracker'));
+ panel.append(el('p','Track eight augment unlocks plus the extra Minor Augment slot per item. These are completed milestones, not XP percentages. Research is included in cloud saves and the eight-category backup below; the original seven-tab JSON export is unchanged.'));
+ const summary=el('p');panel.append(summary);const controls=[];
+ for(const item of items){const label=el('label',item.name+' ('+item.group+') ');label.style.cssText='display:block;margin:12px 0';const select=el('select');select.setAttribute('aria-label',item.name+' research milestones completed');for(let i=0;i<=9;i++)select.append(new Option(i===9?'9/9 — Fully researched':i===8?'8/9 — Extra slot pending':i+'/9 completed',String(i)));label.append(select);panel.append(label);controls.push({item,select});select.addEventListener('change',()=>{for(let i=1;i<=9;i++){const id=item.id+':'+i;if(i<=Number(select.value))done.add(id);else done.delete(id);}draw();window.dispatchEvent(new Event('xgc-research-changed'));});}
+ function draw(){for(const {item,select} of controls){let count=0;while(done.has(item.id+':'+(count+1)))count++;select.value=String(count);}summary.textContent=done.size+'/'+ids.length+' research milestones completed';}
+ api.research={ids:()=>ids.slice(),read:()=>[...done],write:values=>{done.clear();values.forEach(id=>done.add(id));draw();}};
+ document.getElementById('progress-files').after(panel);draw();
+}
+const section=el('section');section.className='notice';section.id='xgc-cloud';section.setAttribute('aria-labelledby','xgc-cloud-title');const title=el('h2','Discord cloud saves');title.id='xgc-cloud-title';section.append(title);
+section.append(el('p','Cloud saving is manual. Sign in with Discord, then explicitly save or load. Loading replaces all eight categories after confirmation. Export a backup first. Reloading signs you out; existing local JSON controls remain available.'));
+section.append(el('p','Privacy: signing in shares your Discord identity with this service. Cloud saves store your Discord ID and checklist data in a private GitHub repository; Git history may retain earlier versions. Contact XGC for deletion requests. This service does not verify game achievements.'));
+const toolbar=el('div');toolbar.className='toolbar';section.append(toolbar);
+function button(text,handler){const b=el('button',text);b.type='button';b.addEventListener('click',handler);toolbar.append(b);return b;}
+let token=null,popup=null,busy=false,epoch=0,expiry=null,poll=null,loginTimeout=null;
+const status=el('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+const login=button('Sign in with Discord',startLogin),logout=button('Sign out',()=>signOut('Signed out. Checklist progress is unchanged.'));
+const save=button('Save to cloud',()=>run('save')),load=button('Load cloud save',()=>run('load'));
+button('Export all 8 categories',()=>{try{const data=snapshot();const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='xgc-bo7-cloud-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Eight-category backup download requested.';}catch(e){status.textContent=e.message;}});
+const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;section.append(file);
+const importButton=button('Import 8-category backup',()=>{file.value='';file.click();});
+file.addEventListener('change',async()=>{if(!file.files[0]||busy)return;busy=true;sync();try{if(file.files[0].size>262144)throw Error('Backup exceeds 256 KiB.');const plan=validate(JSON.parse(await file.files[0].text()));if(confirm('Replace ALL eight categories with this backup? Export your current progress first.')){apply(plan);status.textContent='Eight-category backup restored locally. No cloud save was changed.';}}catch(e){status.textContent='Import failed: '+e.message;}finally{busy=false;sync();}});
+section.append(status);document.getElementById('progress-files').before(section);
+function sync(){login.disabled=busy||!!token||!!popup;logout.disabled=busy||(!token&&!popup);save.disabled=load.disabled=busy||!token;importButton.disabled=busy;}
+function stopLogin(){clearInterval(poll);clearTimeout(loginTimeout);poll=loginTimeout=null;if(popup&&!popup.closed)popup.close();popup=null;}
+function signOut(message){epoch++;token=null;clearTimeout(expiry);stopLogin();status.textContent=message;sync();}
+function startLogin(){stopLogin();epoch++;status.textContent='Complete Discord authorization in the popup.';popup=window.open(origin+'/auth/login','xgc-discord-login','width=520,height=720');if(!popup){status.textContent='Popup blocked. Allow popups for this site and try again.';sync();return;}poll=setInterval(()=>{if(popup&&popup.closed){stopLogin();status.textContent='Login window closed. If sign-in did not finish, try again.';sync();}},750);loginTimeout=setTimeout(()=>{if(popup){stopLogin();status.textContent='Login timed out. Start a new sign-in attempt.';sync();}},600000);sync();}
+window.addEventListener('message',async event=>{
+ if(event.origin!==origin||event.source!==popup||event.data?.type!=='xgc-discord-session'||typeof event.data.token!=='string')return;
+ const candidate=event.data.token,current=epoch;stopLogin();busy=true;sync();
+ try{const response=await fetch(origin+'/api/me',{headers:{Authorization:'Bearer '+candidate},cache:'no-store',signal:AbortSignal.timeout(30000)});const body=await response.json();if(!response.ok)throw Error(body.error||'Session verification failed.');if(!/^\d{17,20}$/.test(body.id||''))throw Error('Invalid account response.');if(current!==epoch)return;token=candidate;clearTimeout(expiry);expiry=setTimeout(()=>signOut('Session expired. Sign in again; local progress is unchanged.'),3600000);status.textContent='Signed in. Cloud save and load are ready. No progress has been uploaded or loaded.';}
+ catch(e){if(current===epoch){token=null;status.textContent='Sign-in failed: '+e.message;}}
+ finally{busy=false;sync();}
+});
+function validate(value){if(value?.format!=='xgc-bo7-cloud'||value.version!==1||!value.trackers||typeof value.trackers!=='object'||Array.isArray(value.trackers)||Object.keys(value.trackers).length!==keys.length||Object.keys(value.trackers).some(k=>!keys.includes(k)))throw Error('Unsupported or incomplete eight-category save.');const plan={};for(const k of keys){if(!api[k])throw Error('Tracker not ready: '+k);const list=value.trackers[k],allowed=new Set(api[k].ids());if(!Array.isArray(list)||list.length>4096||list.some(id=>typeof id!=='string'||!allowed.has(id))||new Set(list).size!==list.length)throw Error('Invalid or unknown entries in '+k);plan[k]=list.slice();}const research=new Set(plan.research);for(const id of research){const split=id.lastIndexOf(':'),base=id.slice(0,split),step=Number(id.slice(split+1));if(!Number.isInteger(step)||step<1||step>9)throw Error('Invalid research milestone.');for(let i=1;i<step;i++)if(!research.has(base+':'+i))throw Error('Research milestones must be sequential.');}return plan;}
+function snapshot(){const value={format:'xgc-bo7-cloud',version:1,trackers:Object.fromEntries(keys.map(k=>[k,api[k].read()]))};validate(value);return value;}
+function apply(plan){const before=Object.fromEntries(keys.map(k=>[k,api[k].read().slice()]));try{for(const k of keys)api[k].write(plan[k]);window.dispatchEvent(new Event('xgc-progress-restored'));window.XGCDashboard?.refresh();}catch(e){for(const k of keys)api[k].write(before[k]);window.dispatchEvent(new Event('xgc-progress-restored'));throw e;}}
+async function run(action){if(busy||!token)return;if(!confirm(action==='save'?'Upload your current progress for ALL eight categories? This replaces your existing cloud save.':'Load your cloud save and replace ALL eight categories? Export a backup first.'))return;busy=true;sync();status.textContent=action==='save'?'Uploading cloud save…':'Reading cloud save…';const current=epoch,authorization=token;
+ try{const options={method:action==='save'?'PUT':'GET',headers:{Authorization:'Bearer '+authorization},cache:'no-store',signal:AbortSignal.timeout(30000)};if(action==='save'){options.headers['Content-Type']='application/json';options.body=JSON.stringify(snapshot());if(new TextEncoder().encode(options.body).byteLength>262144)throw Error('Save exceeds 256 KiB.');}const response=await fetch(origin+'/api/save',options);const value=await response.json();if(current!==epoch)return;if(!response.ok){if(response.status===401)signOut('Session expired. Sign in again; local progress is unchanged.');throw Error(value.error||'Cloud request failed ('+response.status+').');}if(action==='load'){const plan=validate(value);if(!confirm('Cloud save received. Replace your current local progress now?')){status.textContent='Load cancelled. Local progress is unchanged.';return;}apply(plan);status.textContent='Cloud save loaded across all eight categories.';}else{status.textContent='Cloud save uploaded. Wait at least 30 seconds before another upload.';}}
+ catch(e){if(current===epoch)status.textContent='Cloud '+action+' failed: '+e.message+(action==='load'?' Local progress was not replaced.':' If the connection timed out, the upload may still have completed.');}
+ finally{busy=false;sync();}
+}
+window.addEventListener('pagehide',()=>signOut('Signed out. Sign in again to use cloud saves.'));
+status.textContent='Signed out. Local progress is unchanged.';sync();
+})();
+</script>
+</body></html>
