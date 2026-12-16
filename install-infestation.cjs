@@ -1,0 +1,22 @@
+// Run from the feature-branch repository root: node install-infestation.cjs
+'use strict';
+const fs=require('node:fs'),cp=require('node:child_process');
+const branch=cp.execFileSync('git',['branch','--show-current'],{encoding:'utf8'}).trim();
+if(branch!=='feature/adding-infestation-tracker')throw Error('Refusing to edit outside feature/adding-infestation-tracker');
+const dirty=cp.execFileSync('git',['status','--porcelain','--','index.html','dashboard.js'],{encoding:'utf8'}).trim();
+if(dirty)throw Error('index.html or dashboard.js has uncommitted changes. Use a separate clean clone; do not reset or overwrite them.');
+for(const name of ['infestation-core.js','infestation.js','progress-files-v3.js'])if(!fs.existsSync(name))throw Error('Missing '+name);
+let html=fs.readFileSync('index.html','utf8');
+if(html.includes('id="xgc-infestation-core"'))throw Error('Already installed; inspect changes rather than installing twice.');
+const legacy=/<script\b(?=[^>]*\bid=["']progress-json-controls["'])[^>]*>[\s\S]*?<\/script\s*>/gi;
+const matches=html.match(legacy)||[];
+if(matches.length!==1)throw Error('Expected exactly one progress-json-controls block. No files changed; review custom save integration manually.');
+if(!html.includes('XGCProgress')||!html.includes('research'))throw Error('Expected eight-category tracker with research. No files changed.');
+if(!/<\/body\s*>/i.test(html))throw Error('Missing closing body tag');
+html=html.replace(legacy,'<!-- Combined save controls upgraded by progress-files-v3.js -->');
+html=html.replace(/all eight categories/gi,'all nine categories').replace(/all seven tabs/gi,'all nine categories');
+html=html.replace(/<\/body\s*>/i,'<script id="xgc-infestation-core" src="./infestation-core.js"></script>\n<script src="./infestation.js"></script>\n<script src="./progress-files-v3.js"></script>\n</body>');
+if(fs.existsSync('index.html.pre-infestation.bak'))throw Error('Backup already exists; no files changed.');
+fs.copyFileSync('index.html','index.html.pre-infestation.bak',fs.constants.COPYFILE_EXCL);
+fs.writeFileSync('index.html',html);
+console.log('Installed locally on the feature branch. Original index backed up. No Git commit, push, merge, or deployment performed.');
