@@ -4,21 +4,21 @@ A free, mobile-friendly manual tracker from Xieon’s Gaming Corner for Black Op
 
 [![XGC Discord](https://img.shields.io/badge/XGC_DISCORD-JOIN_THE_COMMUNITY-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/Xieon)
 
-[Open the tracker](https://xieons-gaming-corner.github.io/bo7_tracker/) · [Latest full release](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.7.0_Build16_v2) · [Browse the wiki](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki) · [Join Discord](https://discord.gg/Xieon)
+[Open the tracker](https://xieons-gaming-corner.github.io/bo7_tracker/) · [Browse the wiki](https://github.com/Xieons-Gaming-Corner/bo7_tracker/wiki) · [Join Discord](https://discord.gg/Xieon)
 
 No account, installation, or application download is required.
 
-## Current Release
+## Current Version
 
-[Version 2.7 — Integrated Overview Dashboard](https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases/tag/Version_2.7.0_Build16_v2) is the current full release: Version 2.7.0 • Build 16, tagged `Version_2.7.0_Build16_v2`.
+**Version 3.0.0 (pre-release), build 17** is the current live build.
 
-Build 16 adds the integrated overview dashboard, XGC Zombie Master Achievement Progress, linked reward and milestone breakdowns, the optional Discord-role note, and a reusable manually triggered draft-release workflow. It retains Build 15’s Zombies Camos and combined JSON backups for all seven tracker tabs.
+Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
 
-The original `Version_2.7.0_Build16` release was published as a pre-release; the full release linked above uses the `_v2` tag. The suffix distinguishes the GitHub release tag, not a new app version or save format.
+Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie Master Achievement Progress. Build 15 added Zombies Camos and combined JSON backups.
 
 ## Integrated Overview Dashboard
 
-The dashboard appears above the tracker navigation and summarizes your existing checklist data. Each required category shows completed/total entries, remaining requirements, a percentage-based progress bar, and achieved/in-progress status.
+The dashboard is available from a disclosure near the top of the page and summarizes your existing checklist data. Each required category shows completed/total entries, remaining requirements, a percentage-based progress bar, and achieved/in-progress status.
 
 The overall percentage is the sum of required completed entries divided by the sum of required entries—not an unweighted average of category percentages. Every required entry contributes, including each active Dark Ops card. Filters do not change the overall totals.
 
@@ -68,17 +68,18 @@ Checklist completion does not automatically award the role.
 | Operator Skins | Earnable Zombies and Endgame operator skins and unlocks, with operator and category filters. |
 | Super Easter Egg Toys | Six-map toy checklist with preparation, quest guidance, and pickup/exfil reminders. |
 | Zombies Dark Ops | Calling-card checklist, map/mode filters, remaining-only view, separate manual mastery entry, artwork, and optional expired beta entry. |
-| Special PaP 4 Abilities | Owner-supplied Cursed Mode weapon testing notes, with hide-weapon controls and Show all weapons. Preferences do not count toward Zombie Master. |
+| Special PaP 4 Abilities | Reference only — not tracked. Owner-supplied Cursed Mode weapon testing notes, with hide-weapon controls and Show all weapons. Preferences do not count toward Zombie Master. |
+| Augment Research | Research milestone dropdowns (32 items × 9 levels) with category subheadings, search, show-remaining, and reset. |
 | Zombies Camos | 33 map-camo checkboxes, map and remaining-only filters, and linked PaP 4 and Best Friends universal rewards. |
 
 ## How to Use
 
-1. Open the tracker and import your saved JSON if continuing previous progress.
-2. Review the dashboard, then select a tracker tab.
+1. Open the tracker. Progress autosaves on your device and is restored when you return.
+2. Select a tracker tab, or expand the dashboard to review overall progress.
 3. Read the requirements and any available guide.
 4. Complete the requirement in-game, then check off the entry.
-5. Use filters to focus on what remains and review the updated dashboard.
-6. Select Export All Progress before reloading or leaving, and keep the downloaded JSON safe.
+5. Use search and filters to focus on what remains.
+6. Export JSON or use Discord cloud save for a backup that survives clearing browser data or switching devices.
 
 The tracker is manual. It does not connect to your game, detect unlocks, verify qualifying kills, or inspect your loadout. Opening a guide or viewing artwork does not complete an entry.
 
@@ -104,11 +105,15 @@ Use Import All Progress from any tab and select your JSON file.
 
 To combine old individual backups, import them one at a time, then select Export All Progress to create one complete save.
 
-### Backup Responsibility
+### Autosave, Cloud Save, and Backup Responsibility
 
-Progress is held in the current page session. Switching tracker tabs keeps it, but reloading or reopening starts fresh unless you import a save. Separate browser tabs and devices have independent sessions.
+Progress autosaves on this device (browser localStorage) and survives reloading. Clearing browser data, using a private/incognito window, or switching devices will not carry autosave with you — Export JSON or use Discord cloud save for a backup that survives those.
 
-There are no accounts, cloud backups, or game/Discord progress synchronization. You are responsible for storing and backing up your JSON files. The site cannot recover lost files. Do not rely on browser session restoration to preserve checkmarks.
+Saves from previous builds are backwards compatible: loading an older-version save will automatically update it to the latest save-file version the next time you save.
+
+Discord sign-in is used only to verify your identity so XGC can store one cloud save file per user. This tracker cannot post, message, or act as you on Discord, and it never sees your Discord password.
+
+You are responsible for storing and backing up your exported JSON files. The site cannot recover lost files.
 
 ## Zombies Camos
 
@@ -178,7 +183,7 @@ This view contains owner-supplied Cursed Mode testing notes, not independently v
 
 ### Progress disappeared after refreshing
 
-Import your latest JSON backup. Progress is not automatically saved online. If no backup exists, the site cannot recover the previous session.
+Progress autosaves on your device and should survive reloading. If it is gone, browser data may have been cleared or you may be in a private/incognito window or a different browser/device. Import your latest JSON backup or load your Discord cloud save. If no backup exists, the site cannot recover it.
 
 ### An old save restored only one tracker
 
@@ -220,7 +225,7 @@ The workflow resolves the target to a specific commit, creates only an unpublish
 
 For future app releases, use `MAJOR.MINOR.PATCH`: major for breaking changes or a major redesign, minor for new features or substantial content, and patch for fixes or corrections. Keep the displayed app version, changelog, and GitHub release/tag aligned when publishing.
 
-App versions, build numbers, GitHub release tags, and JSON save-format versions are separate identifiers. Build 16 retains combined save format version 2 and legacy single-tab format version 1 support. This README update does not change application code or create a release.
+App versions, build numbers, GitHub release tags, and JSON save-format versions are separate identifiers. Combined save format version 2 and legacy single-tab format version 1 saves remain supported; older saves are updated to the latest save-file version on the next save.
 
 ## Wiki Publishing
 
