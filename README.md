@@ -115,7 +115,7 @@ Discord sign-in is used only to verify your identity so XGC can store one cloud 
 
 The official Discord user ID (DUID) of the XGC bot involved with the BO7 tracker cloud saves is `1582512025462902818`. If a sign-in prompt shows a different application, do not authorize it.
 
-![Discord authorization screen for XGC's Black Ops 7 Bot, showing it can access your username, avatar, and banner, and cannot read your messages or send messages as you](assets/branding/discord-oauth-consent.png)
+![Discord authorization screen for XGC's Black Ops 7 Bot, showing it can access your username, avatar, and banner, and cannot read your messages or send messages as you](assets/discordoauth.png)
 
 You are responsible for storing and backing up your exported JSON files. The site cannot recover lost files.
 
