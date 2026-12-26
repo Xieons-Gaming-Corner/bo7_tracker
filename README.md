@@ -20,7 +20,12 @@ Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie 
 
 The dashboard is available from a disclosure near the top of the page and summarizes your existing checklist data. Each required category shows completed/total entries, remaining requirements, a percentage-based progress bar, and achieved/in-progress status.
 
-The overall percentage is the sum of required completed entries divided by the sum of required entries—not an unweighted average of category percentages. Every required entry contributes, including each active Dark Ops card. Filters do not change the overall totals.
+The dashboard shows two overall percentages:
+
+- **Overall (without Infestation)** — required completed entries divided by required entries (475 total). This is the Zombie Mastery basis.
+- **Overall (with Infestation)** — the same entries plus effective Infestation Grind entries, divided by 635 total (475 + 160 Infestation entries: 40 weapons × 4 camo tiers). Ineligible Infestation checkmarks are retained but do not count as effective entries.
+
+Neither percentage is an unweighted average of category percentages. Every required entry contributes, including each active Dark Ops card. Filters do not change the overall totals. Infestation is not counted in the totals for XGC's Zombie Mastery.
 
 The dashboard updates when checkboxes change, trackers reset, or saves import. It is derived from existing progress and needs no separate dashboard save.
 
@@ -39,6 +44,7 @@ Required:
 Excluded:
 - The expired beta Dark Ops calling card.
 - Special PaP 4 ability notes and weapon-hide preferences.
+- Infestation Grind progress. Infestation is not counted in the totals for XGC's Zombie Mastery.
 
 Linked universal rewards and milestone summaries reuse work already counted in the total; they do not add duplicate entries. Reaching Dark Ops mastery, Best Friends, or another individual milestone does not complete Zombie Master.
 
@@ -69,6 +75,7 @@ Checklist completion does not automatically award the role.
 | Super Easter Egg Toys | Six-map toy checklist with preparation, quest guidance, and pickup/exfil reminders. |
 | Zombies Dark Ops | Calling-card checklist, map/mode filters, remaining-only view, separate manual mastery entry, artwork, and optional expired beta entry. |
 | Special PaP 4 Abilities | Reference only — not tracked. Owner-supplied Cursed Mode weapon testing notes, with hide-weapon controls and Show all weapons. Preferences do not count toward Zombie Master. |
+| Infestation Grind | 40 weapons × Golden/Bloodstone/Doomsteel/Infestation camos, with the 30-Doomsteel Infestation unlock gate. Shown in Overall (with Infestation) only. |
 | Augment Research | Research milestone dropdowns (32 items × 9 levels) with category subheadings, search, show-remaining, and reset. |
 | Zombies Camos | 33 map-camo checkboxes, map and remaining-only filters, and linked PaP 4 and Best Friends universal rewards. |
 
