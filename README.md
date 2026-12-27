@@ -10,11 +10,22 @@ No account, installation, or application download is required.
 
 ## Current Version
 
-**Version 3.0.0 (pre-release), build 20** is the current live build.
+**Version 3.1, build 20** is the current live build.
 
 Build 20 adds Personal Mastery: tick which tracked categories count toward your own personal percentage (all eight tracked categories on by default, including Infestation Grind; untick Augment Research if you do not want augments affecting your personal %). Personal Mastery is separate from XGC Zombie Mastery, whose totals are unchanged, and the selection is saved on your device and included in JSON exports. Build 19 fixes Infestation autosave persistence (restore now runs after the Infestation registry loads, and autosave/cloud snapshots include all nine categories) and corrects the Discord cloud export wording to nine categories. Build 18 added the Infestation Grind tracker (40 weapons × 4 tiers, eligibility enforced) and two overall percentages (without Infestation — the Zombie Mastery basis — and with Infestation). Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
 
 Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie Master Achievement Progress. Build 15 added Zombies Camos and combined JSON backups.
+
+## 🧟 What's new in Version 3.1, Build 20
+
+- **Personal Mastery** — tick which tracked categories count toward your own personal percentage; it adjusts in real time, separate from XGC Zombie Mastery.
+- **Infestation Grind tracker** — 40 weapons × 4 tiers (160 entries), search and show-unfinished, eligibility enforced: 30 Doomsteel weapons plus Doomsteel on that weapon. Dropping below re-locks entries but keeps checkmarks flagged.
+- **Two overall percentages** — Overall (without Infestation), the basis for XGC's Zombie Mastery, and Overall (with Infestation). *Infestation is not counted in the totals for XGC's Zombie Mastery.*
+- **Autosave** — progress autosaves on your device and survives reloading; Export JSON or Discord cloud save for a backup that survives clearing browser data or switching devices.
+- **Backwards-compatible saves** — saves from previous builds still load and update to the latest save-file version on next save.
+- **Discord cloud save** covers all nine categories; sign-in only verifies identity for one XGC-hosted save per user. Official bot DUID: `1582512025462902818`.
+
+Releases: https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases
 
 ## Integrated Overview Dashboard
 
