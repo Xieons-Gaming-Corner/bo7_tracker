@@ -10,7 +10,7 @@ No account, installation, or application download is required.
 
 ## Current Version
 
-**Version 3.0.0 (pre-release), build 20** is the current live build.
+**Version 3.1, build 20** is the current live build.
 
 Build 20 adds Personal Mastery: tick which tracked categories count toward your own personal percentage (all eight tracked categories on by default, including Infestation Grind; untick Augment Research if you do not want augments affecting your personal %). Personal Mastery is separate from XGC Zombie Mastery, whose totals are unchanged, and the selection is saved on your device and included in JSON exports. Build 19 fixes Infestation autosave persistence (restore now runs after the Infestation registry loads, and autosave/cloud snapshots include all nine categories) and corrects the Discord cloud export wording to nine categories. Build 18 added the Infestation Grind tracker (40 weapons × 4 tiers, eligibility enforced) and two overall percentages (without Infestation — the Zombie Mastery basis — and with Infestation). Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
 
