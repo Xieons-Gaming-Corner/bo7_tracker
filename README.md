@@ -10,9 +10,9 @@ No account, installation, or application download is required.
 
 ## Current Version
 
-**Version 3.0.0 (pre-release), build 17** is the current live build.
+**Version 3.0.0 (pre-release), build 19** is the current live build.
 
-Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
+Build 19 fixes Infestation autosave persistence (restore now runs after the Infestation registry loads, and autosave/cloud snapshots include all nine categories) and corrects the Discord cloud export wording to nine categories. Build 18 added the Infestation Grind tracker (40 weapons × 4 tiers, eligibility enforced) and two overall percentages (without Infestation — the Zombie Mastery basis — and with Infestation). Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
 
 Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie Master Achievement Progress. Build 15 added Zombies Camos and combined JSON backups.
 
