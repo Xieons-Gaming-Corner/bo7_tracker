@@ -16,6 +16,17 @@ Build 20 adds Personal Mastery: tick which tracked categories count toward your 
 
 Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie Master Achievement Progress. Build 15 added Zombies Camos and combined JSON backups.
 
+## 🧟 What's new in Version 3.1, Build 20
+
+- **Personal Mastery** — tick which tracked categories count toward your own personal percentage; it adjusts in real time, separate from XGC Zombie Mastery.
+- **Infestation Grind tracker** — 40 weapons × 4 tiers (160 entries), search and show-unfinished, eligibility enforced: 30 Doomsteel weapons plus Doomsteel on that weapon. Dropping below re-locks entries but keeps checkmarks flagged.
+- **Two overall percentages** — Overall (without Infestation), the basis for XGC's Zombie Mastery, and Overall (with Infestation). *Infestation is not counted in the totals for XGC's Zombie Mastery.*
+- **Autosave** — progress autosaves on your device and survives reloading; Export JSON or Discord cloud save for a backup that survives clearing browser data or switching devices.
+- **Backwards-compatible saves** — saves from previous builds still load and update to the latest save-file version on next save.
+- **Discord cloud save** covers all nine categories; sign-in only verifies identity for one XGC-hosted save per user. Official bot DUID: `1582512025462902818`.
+
+Releases: https://github.com/Xieons-Gaming-Corner/bo7_tracker/releases
+
 ## Integrated Overview Dashboard
 
 The dashboard is available from a disclosure near the top of the page and summarizes your existing checklist data. Each required category shows completed/total entries, remaining requirements, a percentage-based progress bar, and achieved/in-progress status.
