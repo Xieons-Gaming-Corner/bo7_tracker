@@ -10,9 +10,9 @@ No account, installation, or application download is required.
 
 ## Current Version
 
-**Version 3.0.0 (pre-release), build 19** is the current live build.
+**Version 3.0.0 (pre-release), build 20** is the current live build.
 
-Build 19 fixes Infestation autosave persistence (restore now runs after the Infestation registry loads, and autosave/cloud snapshots include all nine categories) and corrects the Discord cloud export wording to nine categories. Build 18 added the Infestation Grind tracker (40 weapons × 4 tiers, eligibility enforced) and two overall percentages (without Infestation — the Zombie Mastery basis — and with Infestation). Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
+Build 20 adds Personal Mastery: tick which tracked categories count toward your own personal percentage (all eight tracked categories on by default, including Infestation Grind; untick Augment Research if you do not want augments affecting your personal %). Personal Mastery is separate from XGC Zombie Mastery, whose totals are unchanged, and the selection is saved on your device and included in JSON exports. Build 19 fixes Infestation autosave persistence (restore now runs after the Infestation registry loads, and autosave/cloud snapshots include all nine categories) and corrects the Discord cloud export wording to nine categories. Build 18 added the Infestation Grind tracker (40 weapons × 4 tiers, eligibility enforced) and two overall percentages (without Infestation — the Zombie Mastery basis — and with Infestation). Build 17 adds localStorage autosave (progress survives reloading), a single consistent save story (autosave on device, Export JSON backup, optional Discord cloud save), backwards-compatible save notes, a Discord OAuth disclaimer, tracker navigation at the top with the dashboard and cloud panel collapsed behind disclosures, search for the checklist, Dark Ops, and Augment Research, Augment category subheadings with show-remaining and reset, precise reset labels with in-page confirmations, and larger touch targets.
 
 Earlier builds: Build 16 added the integrated overview dashboard and XGC Zombie Master Achievement Progress. Build 15 added Zombies Camos and combined JSON backups.
 
@@ -28,6 +28,10 @@ The dashboard shows two overall percentages:
 Neither percentage is an unweighted average of category percentages. Every required entry contributes, including each active Dark Ops card. Filters do not change the overall totals. Infestation is not counted in the totals for XGC's Zombie Mastery.
 
 The dashboard updates when checkboxes change, trackers reset, or saves import. It is derived from existing progress and needs no separate dashboard save.
+
+### Personal Mastery
+
+Personal Mastery is your own percentage, separate from XGC Zombie Mastery. Tick or untick any of the eight tracked categories (Relic Belt, All Relics, Operator Skins, Toys, Dark Ops, Zombies Camos, Augment Research, Infestation Grind) and the Personal Mastery percentage adjusts in real time: completed entries in the selected categories divided by total entries in the selected categories. All eight are selected by default, so a fresh Personal Mastery matches Overall (with Infestation) until you opt categories out — for example, unticking Augment Research removes its 288 milestones from your personal denominator. Selecting no categories shows a prompt instead of a percentage. PaP 4 is reference-only and cannot be selected. Your selection is saved on your device and included in JSON exports; older saves without a selection still load and keep your current selection. XGC Zombie Mastery totals do not change: Infestation is not counted in the totals for XGC's Zombie Mastery, and Augment Research remains part of the XGC basis.
 
 ### XGC Zombie Master Achievement Progress
 
