@@ -447,24 +447,25 @@ input[type=checkbox]{width:28px;height:28px}
     }
   });
 
-  /* --- Layout: nav first, dashboard/cloud collapsed, no duplicate heading --- */
+  /* --- Layout: nav first, dashboard open by default, cloud collapsed, no duplicate heading --- */
   const main = document.querySelector('main');
   const header = document.querySelector('header');
   const nav = document.querySelector('nav[aria-label="Tracker mode"]');
   const heading = document.getElementById('heading');
   if (heading) heading.hidden = true; /* mode name already on pressed nav button + summary */
   if (main && header && nav) header.after(nav);
-  function collapse(node, label) {
+  function collapse(node, label, openByDefault) {
     if (!node || node.dataset.xgcCollapsed) return;
     const details = document.createElement('details');
     details.className = 'xgc-collapse';
+    if (openByDefault) details.open = true;
     const summary = document.createElement('summary');
     summary.textContent = label;
     node.before(details);
     details.append(summary, node);
     node.dataset.xgcCollapsed = '1';
   }
-  collapse(document.getElementById('dashboard'), 'Overall dashboard');
+  collapse(document.getElementById('dashboard'), 'Overall dashboard & Personal Mastery', true);
   collapse(document.getElementById('xgc-cloud'), 'Discord cloud saves (optional)');
 
   /* --- Nav labels: consistent emoji, hidden from screen readers; PaP = reference --- */
@@ -728,7 +729,7 @@ input[type=checkbox]{width:28px;height:28px}
   const section = make('fieldset'); section.id = 'personal-mastery';
   section.append(make('legend', 'Personal Mastery'));
   section.append(make('p', 'Your own Zombie Mastery, your rules: tick the categories you want counted toward your personal percentage. ' +
-    'This is separate from XGC Zombie Mastery above — those totals do not change. ' +
+    'This is separate from the XGC Zombie Mastery totals below — those totals do not change. ' +
     'For example, untick Augment Research if you do not want augments affecting your personal %.'));
   const percent = make('span', '—', 'pm-percent'); percent.setAttribute('aria-live', 'polite');
   const bar = make('progress'); bar.setAttribute('aria-label', 'Personal Mastery completion');
@@ -749,7 +750,7 @@ input[type=checkbox]{width:28px;height:28px}
   }
   section.append(percent, bar, summary, toggles);
   const hero = dashboard.querySelector('.dashboard-grid');
-  if (hero && hero.nextSibling) dashboard.insertBefore(section, hero.nextSibling);
+  if (hero) dashboard.insertBefore(section, hero);
   else dashboard.append(section);
   function draw() {
     const c = counts(); if (!c) return;
@@ -762,7 +763,7 @@ input[type=checkbox]{width:28px;height:28px}
     if (!r.total) {
       percent.textContent = '—';
       bar.max = 1; bar.value = 0;
-      summary.textContent = 'No categories selected. Tick at least one category above to see your Personal Mastery percentage.';
+      summary.textContent = 'No categories selected. Tick at least one category to see your Personal Mastery percentage.';
       return;
     }
     const achieved = r.done === r.total;
